@@ -1,110 +1,83 @@
 import React, { useState } from 'react'
-import { Modal } from '../components/Shared/Modal'
-import data from '../lib/data'
+import { useUI } from '../ui/useUI'
+import { SECTORS } from '../ui/text'
+import { Money, Num, PageHead } from '../ui/ui'
 
-export function SMELending({ titles, locale }) {
-  const [form, setForm] = useState({
-    businessName: '',
-    sector: 'Retail',
-    amount: '',
-    purpose: 'Working Capital',
-  })
-  const [showModal, setShowModal] = useState(false)
+const PURPOSES = {
+  'Working capital': 'رأس المال العامل',
+  Equipment: 'تمويل المعدات',
+  Expansion: 'التوسع',
+  Inventory: 'المخزون',
+}
+const BLANK = { name: '', sector: 'Retail', purpose: 'Working capital', amount: '' }
 
-  const handleChange = (field, value) => {
-    setForm(prev => ({ ...prev, [field]: value }))
+export function SMELending({ sme, setSme }) {
+  const { t } = useUI()
+  const [form, setForm] = useState(BLANK)
+  const [errors, setErrors] = useState({})
+  const [added, setAdded] = useState(null)
+  const set = (k, v) => { setForm(f => ({ ...f, [k]: v })); setErrors(e => ({ ...e, [k]: undefined })) }
+
+  const submit = e => {
+    e.preventDefault()
+    const amount = Number(form.amount)
+    const found = {}
+    if (!form.name.trim()) found.name = t('Enter the business name.', 'أدخل اسم المنشأة.')
+    if (!(amount > 0)) found.amount = t('Enter an amount above zero.', 'أدخل مبلغاً أكبر من صفر.')
+    setErrors(found)
+    if (Object.keys(found).length) { document.getElementById(found.name ? 'sme-name' : 'sme-amount').focus(); return }
+    const id = `SME-${String(sme.length + 1).padStart(3, '0')}`
+    setSme(list => [{ ...form, id, amount, name: form.name.trim(), nameAr: form.name.trim() }, ...list])
+    setAdded(id)
+    setForm(BLANK)
   }
 
-  const sectors = ['Retail', 'Technology', 'Healthcare', 'Construction', 'Agriculture']
-  const purposes = ['Working Capital', 'Equipment Financing', 'Expansion', 'Inventory']
-
   return (
-    <div className="sme-page">
-      <h1>{titles?.sme?.[locale] || 'SME Lending'}</h1>
+    <>
+      <PageHead title={t('SME lending', 'تمويل المنشآت')} />
+      <div className="split sme">
+        <section aria-labelledby="sme-q">
+          <h2 id="sme-q">{t(`${sme.length} waiting for review`, `${sme.length} بانتظار المراجعة`)}</h2>
+          <ul className="rows">
+            {sme.map(a => (
+              <li key={a.id} className={a.id === added ? 'just-added' : ''}>
+                <div><strong dir="auto">{t(a.name, a.nameAr)}</strong><span><Num>{a.id}</Num></span></div>
+                <div><span>{t(a.sector, SECTORS[a.sector])}</span><span>{t(a.purpose, PURPOSES[a.purpose])}</span></div>
+                <Money value={a.amount} />
+              </li>
+            ))}
+          </ul>
+          <p className="fine">{t('SME files are not scored in this prototype. They need financial statements, which the sample does not include.', 'لا تُقيَّم ملفات المنشآت في هذا النموذج الأولي، إذ تتطلب قوائم مالية غير متوفرة في العينة.')}</p>
+        </section>
 
-      <div className="sme-actions">
-        <button className="btn-primary" onClick={() => setShowModal(true)}>
-          {locale === 'ar' ? '+' : '+'} {locale === 'ar' ? 'طلب جديد' : 'New Application'}
-        </button>
-      </div>
-
-      <div className="sme-list">
-        {data.smeApplications?.map(app => (
-          <div key={app.id} className="sme-card">
-            <div className="sme-card-main">
-              <div className="sme-card-info">
-                <div className="sme-card-name">{app.name}</div>
-                <div className="sme-card-sector">{app.sector}</div>
-              </div>
-              <div className="sme-card-amount">
-                {app.amount?.toLocaleString()} AED
-              </div>
-            </div>
-            <div className="sme-card-footer">
-              <span className="status-badge status-pending">Pending Review</span>
-            </div>
+        <form className="panel form" onSubmit={submit} noValidate>
+          <h2>{t('New SME application', 'طلب تمويل جديد')}</h2>
+          <div className="field">
+            <label htmlFor="sme-name">{t('Business name', 'اسم المنشأة')}</label>
+            <input id="sme-name" dir="auto" value={form.name} onChange={e => set('name', e.target.value)} aria-invalid={!!errors.name} aria-describedby={errors.name ? 'sme-name-err' : undefined} />
+            {errors.name && <p id="sme-name-err" className="error">{errors.name}</p>}
           </div>
-        ))}
-      </div>
-
-      {showModal && (
-        <Modal
-          titleEn="New SME Application"
-          isOpen={showModal}
-          onClose={() => setShowModal(false)}
-        >
-          <div className="sme-form">
-            <div className="form-field">
-              <label>Business Name</label>
-              <input
-                type="text"
-                value={form.businessName}
-                onChange={e => handleChange('businessName', e.target.value)}
-                placeholder="Enter business name"
-              />
-            </div>
-            <div className="form-field">
-              <label>Sector</label>
-              <select
-                value={form.sector}
-                onChange={e => handleChange('sector', e.target.value)}
-              >
-                {sectors.map(s => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-            </div>
-            <div className="form-field">
-              <label>Amount (AED)</label>
-              <input
-                type="number"
-                value={form.amount}
-                onChange={e => handleChange('amount', e.target.value)}
-                placeholder="Enter amount"
-              />
-            </div>
-            <div className="form-field">
-              <label>Purpose</label>
-              <select
-                value={form.purpose}
-                onChange={e => handleChange('purpose', e.target.value)}
-              >
-                {purposes.map(p => (
-                  <option key={p} value={p}>{p}</option>
-                ))}
-              </select>
-            </div>
-            <div className="form-actions">
-              <button className="btn-secondary" onClick={() => setShowModal(false)}>
-                Cancel
-              </button>
-              <button className="btn-primary" onClick={() => setShowModal(false)}>
-                Submit Application
-              </button>
-            </div>
+          <div className="field">
+            <label htmlFor="sme-amount">{t('Amount in AED', 'المبلغ بالدرهم')}</label>
+            <input id="sme-amount" type="number" inputMode="numeric" min="1" dir="ltr" value={form.amount} onChange={e => set('amount', e.target.value)} aria-invalid={!!errors.amount} aria-describedby={errors.amount ? 'sme-amount-err' : undefined} />
+            {errors.amount && <p id="sme-amount-err" className="error">{errors.amount}</p>}
           </div>
-        </Modal>
-      )}
-    </div>
+          <div className="field">
+            <label htmlFor="sme-sector">{t('Sector', 'القطاع')}</label>
+            <select id="sme-sector" value={form.sector} onChange={e => set('sector', e.target.value)}>
+              {Object.entries(SECTORS).map(([en, ar]) => <option key={en} value={en}>{t(en, ar)}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="sme-purpose">{t('Purpose', 'الغرض')}</label>
+            <select id="sme-purpose" value={form.purpose} onChange={e => set('purpose', e.target.value)}>
+              {Object.entries(PURPOSES).map(([en, ar]) => <option key={en} value={en}>{t(en, ar)}</option>)}
+            </select>
+          </div>
+          <button type="submit" className="btn-primary">{t('Add to the queue', 'إضافة إلى القائمة')}</button>
+          <p className="fine" role="status">{added ? t(`${added} added. It stays until you reload.`, `تمت إضافة ${added}. يبقى الطلب حتى إعادة تحميل الصفحة.`) : ''}</p>
+        </form>
+      </div>
+    </>
   )
 }

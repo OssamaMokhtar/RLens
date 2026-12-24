@@ -1,7 +1,10 @@
-const applications = [
+// All records are invented for the prototype. Scores are not stored here:
+// src/lib/scoring.js calculates them, so every screen agrees.
+export const applications = [
   {
     id: 'APP-001',
     applicantName: 'Ahmed Al-Mansoori',
+    applicantNameAr: 'أحمد المنصوري',
     email: 'ahmed@example.com',
     amount: 150000,
     tenor: 18,
@@ -13,11 +16,11 @@ const applications = [
     employmentStability: 0.85,
     bureauScore: 680,
     existingDebtBurden: 0.35,
-    score: 724,
   },
   {
     id: 'APP-002',
     applicantName: 'Sara Nasser',
+    applicantNameAr: 'سارة ناصر',
     email: 'sara@example.com',
     amount: 80000,
     tenor: 12,
@@ -29,11 +32,11 @@ const applications = [
     employmentStability: 0.92,
     bureauScore: 750,
     existingDebtBurden: 0.20,
-    score: 821,
   },
   {
     id: 'APP-003',
     applicantName: 'Mohammed Al-Rashidi',
+    applicantNameAr: 'محمد الراشدي',
     email: 'mohammed@example.com',
     amount: 320000,
     tenor: 36,
@@ -45,11 +48,11 @@ const applications = [
     employmentStability: 0.45,
     bureauScore: 540,
     existingDebtBurden: 0.60,
-    score: 432,
   },
   {
     id: 'APP-004',
     applicantName: 'Layla Al-Qassimi',
+    applicantNameAr: 'ليلى القاسمي',
     email: 'layla@example.com',
     amount: 45000,
     tenor: 6,
@@ -61,11 +64,11 @@ const applications = [
     employmentStability: 0.98,
     bureauScore: 820,
     existingDebtBurden: 0.10,
-    score: 912,
   },
   {
     id: 'APP-005',
     applicantName: 'Khalid Al-Hammadi',
+    applicantNameAr: 'خالد الحمادي',
     email: 'khalid@example.com',
     amount: 180000,
     tenor: 24,
@@ -77,11 +80,11 @@ const applications = [
     employmentStability: 0.60,
     bureauScore: 610,
     existingDebtBurden: 0.45,
-    score: 578,
   },
   {
     id: 'APP-006',
     applicantName: 'Noor Al-Siyabi',
+    applicantNameAr: 'نور السيابي',
     email: 'noor@example.com',
     amount: 95000,
     tenor: 18,
@@ -93,11 +96,11 @@ const applications = [
     employmentStability: 0.78,
     bureauScore: 690,
     existingDebtBurden: 0.38,
-    score: 685,
   },
   {
     id: 'APP-007',
     applicantName: 'Faisal Al-Busaidi',
+    applicantNameAr: 'فيصل البوسعيدي',
     email: 'faisal@example.com',
     amount: 210000,
     tenor: 30,
@@ -109,11 +112,11 @@ const applications = [
     employmentStability: 0.38,
     bureauScore: 480,
     existingDebtBurden: 0.68,
-    score: 356,
   },
   {
     id: 'APP-008',
     applicantName: 'Mariam Al-Khalili',
+    applicantNameAr: 'مريم الخليلي',
     email: 'mariam@example.com',
     amount: 65000,
     tenor: 12,
@@ -125,11 +128,11 @@ const applications = [
     employmentStability: 0.95,
     bureauScore: 790,
     existingDebtBurden: 0.15,
-    score: 875,
   },
   {
     id: 'APP-009',
     applicantName: 'Tariq Al-Maawali',
+    applicantNameAr: 'طارق المعولي',
     email: 'tariq@example.com',
     amount: 130000,
     tenor: 20,
@@ -141,11 +144,11 @@ const applications = [
     employmentStability: 0.88,
     bureauScore: 720,
     existingDebtBurden: 0.28,
-    score: 764,
   },
   {
     id: 'APP-010',
     applicantName: 'Aisha Al-Blooshi',
+    applicantNameAr: 'عائشة البلوشي',
     email: 'aisha@example.com',
     amount: 75000,
     tenor: 15,
@@ -157,7 +160,6 @@ const applications = [
     employmentStability: 0.72,
     bureauScore: 660,
     existingDebtBurden: 0.40,
-    score: 628,
   },
 ]
 
@@ -165,6 +167,7 @@ const fraudAlerts = [
   {
     id: 'FRA-001',
     applicantName: 'Ahmed Al-Mansoori',
+    applicantNameAr: 'أحمد المنصوري',
     email: 'ahmed@example.com',
     amount: 150000,
     riskLevel: 'HIGH',
@@ -176,6 +179,7 @@ const fraudAlerts = [
   {
     id: 'FRA-002',
     applicantName: 'Sara Nasser',
+    applicantNameAr: 'سارة ناصر',
     email: 'sara@example.com',
     amount: 80000,
     riskLevel: 'MEDIUM',
@@ -187,6 +191,7 @@ const fraudAlerts = [
   {
     id: 'FRA-003',
     applicantName: 'Mohammed Al-Rashidi',
+    applicantNameAr: 'محمد الراشدي',
     email: 'mohammed@example.com',
     amount: 320000,
     riskLevel: 'CRITICAL',
@@ -197,13 +202,9 @@ const fraudAlerts = [
   },
 ]
 
-const kpiData = [
-  { label: 'Total Applications', value: '142', trend: '+3.5%', suffix: '' },
-  { label: 'Average Score', value: '672', trend: '+4.2%', suffix: '/1000' },
-  { label: 'Approved Today', value: '8', trend: '+12%', suffix: '' },
-  { label: 'Rejected (7 days)', value: '19', trend: '-8%', suffix: '' },
-]
+const kpis = { applications: 142, averageScore: 672, approvedToday: 8, rejectedWeek: 19 }
 
+// Share of portfolio, %. Each list totals 100.
 const sectorExposure = [
   { sector: 'Retail', exposure: 35, rating: 'medium' },
   { sector: 'Construction', exposure: 28, rating: 'high' },
@@ -212,45 +213,62 @@ const sectorExposure = [
   { sector: 'Agriculture', exposure: 7, rating: 'low' },
 ]
 
-const activityFeed = [
-  { icon: '📄', text: '<a href="#">APP-003</a> scored <strong>432</strong>', time: '2 min ago' },
-  { icon: '✅', text: 'APP-002 approved — <strong>821</strong>', time: '15 min ago' },
-  { icon: '🔔', text: 'FRA-003 escalated by Omar Fahad', time: '42 min ago' },
-  { icon: '📊', text: 'Monthly report generated', time: '1 hr ago' },
-  { icon: '👤', text: 'Admin logged in from new device', time: '2 hr ago' },
+const tenorExposure = [
+  { en: 'Under 1 year', ar: 'أقل من سنة', exposure: 18, rating: 'low' },
+  { en: '1 to 2 years', ar: 'من سنة إلى سنتين', exposure: 35, rating: 'medium' },
+  { en: '2 to 3 years', ar: 'من سنتين إلى 3 سنوات', exposure: 28, rating: 'medium' },
+  { en: 'Over 3 years', ar: 'أكثر من 3 سنوات', exposure: 12, rating: 'high' },
+  { en: 'Unstructured', ar: 'غير مهيكل', exposure: 7, rating: 'high' },
 ]
 
-const insights = [
-  { id: 'INS-001', title: 'DSR Spike', severity: 'high', icon: '📈', color: 'var(--rose)' },
-  { id: 'INS-002', title: 'Sector Risk', severity: 'medium', icon: '⚠️', color: 'var(--amber)' },
+const delinquency = [3.2, 4.1, 3.8, 5.2, 4.9, 6.1, 5.8, 7.2, 6.8, 8.1, 7.5, 9.2]
+
+const countries = [
+  { en: 'UAE', ar: 'الإمارات', risk: 'low' },
+  { en: 'Kuwait', ar: 'الكويت', risk: 'low' },
+  { en: 'Qatar', ar: 'قطر', risk: 'low' },
+  { en: 'Saudi Arabia', ar: 'السعودية', risk: 'medium' },
+  { en: 'Bahrain', ar: 'البحرين', risk: 'medium' },
+  { en: 'Oman', ar: 'عُمان', risk: 'medium' },
+  { en: 'Jordan', ar: 'الأردن', risk: 'medium' },
+  { en: 'Egypt', ar: 'مصر', risk: 'high' },
+  { en: 'Lebanon', ar: 'لبنان', risk: 'high' },
+  { en: 'Iraq', ar: 'العراق', risk: 'high' },
+]
+
+const activity = [
+  { kind: 'scored', id: 'APP-003', en: '2 min ago', ar: 'قبل دقيقتين' },
+  { kind: 'scored', id: 'APP-002', en: '15 min ago', ar: 'قبل 15 دقيقة' },
+  { kind: 'escalated', id: 'FRA-003', en: '42 min ago', ar: 'قبل 42 دقيقة' },
+  { kind: 'report', en: '1 hr ago', ar: 'قبل ساعة' },
 ]
 
 const smeApplications = [
-  { id: 'SME-001', name: 'Al-Futtaim Enterprises', sector: 'Retail', amount: 250000 },
-  { id: 'SME-002', name: 'Gulf Tech Solutions', sector: 'Technology', amount: 180000 },
+  { id: 'SME-001', name: 'Sample Retail Trading LLC', nameAr: 'شركة عينة لتجارة التجزئة', sector: 'Retail', purpose: 'Working capital', amount: 250000 },
+  { id: 'SME-002', name: 'Sample Cloud Services LLC', nameAr: 'شركة عينة للخدمات السحابية', sector: 'Technology', purpose: 'Expansion', amount: 180000 },
 ]
 
+// Placeholder documents. The text is not the wording of any regulator.
 const regulatoryDocs = [
-  { id: 'REG-001', title: 'CBUAE Credit Scoring Guidelines', category: 'Regulatory', date: '2024-03-15' },
-  { id: 'REG-002', title: 'AML Compliance Framework', category: 'AML', date: '2024-02-20' },
+  { id: 'REG-001', category: 'Scoring', categoryAr: 'التقييم', date: '2024-03-15',
+    title: 'Credit scoring guideline', titleAr: 'دليل تقييم الائتمان',
+    points: [
+      ['Validate credit scoring models every year.', 'التحقق من نماذج تقييم الائتمان سنوياً.'],
+      ['Document and monitor fair lending practice.', 'توثيق ممارسات الإقراض العادل ومراقبتها.'],
+      ['Protect consumer data under local privacy law.', 'حماية بيانات المستهلك وفق قوانين الخصوصية المحلية.'],
+      ['Keep a model risk management framework in place.', 'تطبيق إطار لإدارة مخاطر النماذج.'],
+      ['Audit scoring methods regularly.', 'تدقيق منهجيات التقييم بشكل دوري.'],
+    ] },
+  { id: 'REG-002', category: 'AML', categoryAr: 'غسل الأموال', date: '2024-02-20',
+    title: 'AML compliance framework', titleAr: 'إطار الامتثال لمكافحة غسل الأموال',
+    points: [
+      ['Screen applicants against sanctions lists before scoring.', 'فحص مقدمي الطلبات مقابل قوائم العقوبات قبل التقييم.'],
+      ['Record who reviewed each alert and why it was closed.', 'تسجيل من راجع كل تنبيه وسبب إغلاقه.'],
+      ['Escalate linked applications together.', 'تصعيد الطلبات المترابطة معاً.'],
+    ] },
 ]
-
-const profileData = {
-  name: 'Ossama Admin',
-  email: 'admin@rLens.ai',
-  role: 'Admin',
-  marketing: true,
-  notifications: true,
-}
 
 export default {
-  applications,
-  fraudAlerts,
-  kpiData,
-  sectorExposure,
-  activityFeed,
-  insights,
-  smeApplications,
-  regulatoryDocs,
-  profileData,
+  applications, fraudAlerts, kpis, sectorExposure, tenorExposure, delinquency,
+  countries, activity, smeApplications, regulatoryDocs,
 }

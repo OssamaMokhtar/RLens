@@ -84,7 +84,9 @@
 
 | Token | Hex | Purpose |
 |-------|-----|---------|
-| `primary-500` | `#6366f1` | Main brand color, buttons, active states |
+| `accent` | `#0b5a6b` (dark theme `#7cc9d9`) | Buttons, active states, factors that raise a score |
+| `down` | `#a3451a` (dark theme `#f2a67c`) | Factors that lower a score |
+| `stop` | `#a8231c` (dark theme `#ff9d94`) | Policy stops only |
 | `primary-hover` | `#4f46e5` | Button hover states |
 | `bg-dark` | `#0f172a` | App background (Dark Mode) |
 | `bg-light` | `#f8fafc` | App background (Light Mode) |
@@ -93,8 +95,8 @@
 | `rose-500` | `#f43f5e` | Errors, high risk, destructive actions |
 
 ### Typography Scale
-*   **English Font:** Inter or Roboto.
-*   **Arabic Font:** Tajawal, Cairo, or IBM Plex Arabic.
+*   **English Font:** IBM Plex Sans.
+*   **Arabic Font:** IBM Plex Sans Arabic, drawn as a pair with the English face.
 
 | Element | Size | Weight | Line Height (Eng) | Line Height (Ar) |
 |---------|------|--------|-------------------|------------------|
