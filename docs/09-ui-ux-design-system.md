@@ -62,10 +62,10 @@
 ### Component Details
 
 *   **Buttons:**
-    *   *Primary:* Solid background (`var(--primary-500)`). Used for main actions (e.g., "Approve").
+    *   *Primary:* Solid background (`var(--accent)`). Used for main actions (e.g., "Approve").
     *   *Secondary:* Outlined or subtle background. Used for alternatives (e.g., "Save Draft").
     *   *Ghost:* Text only, transparent background. Used for less prominent actions (e.g., "View All").
-    *   *Danger:* Solid or outlined (`var(--accent-rose)`). Used for destructive actions (e.g., "Decline").
+    *   *Danger:* Solid or outlined (`var(--stop)`). Used for destructive actions (e.g., "Decline").
 
 *   **Cards:**
     *   *Metric Cards:* Shadowed container, icon (top left), trend indicator (top right), large value, label underneath.
@@ -75,8 +75,9 @@
 *   **Modals:** Darkened backdrop blur. Slide-in from bottom (mobile) or fade-in center (desktop).
 
 ### Badges & Tags
-*   **Risk System:** `Success` (Emerald), `Warning` (Amber), `Danger` (Rose).
-*   **Fraud Severity:** `CRITICAL` (Pulsing Rose), `HIGH` (Amber), `MEDIUM` (Cyan), `LOW` (Primary).
+*   **Suggestions:** approve (`accent`), needs review (neutral), decline (`down`), stopped by policy (`stop`). Each has its own icon and words, so colour never carries the meaning alone.
+*   **Risk Rating:** Low, Medium or High in words, with one to three filled bars.
+*   **Fraud Severity:** `CRITICAL` (`stop`), `HIGH` (`down`), `MEDIUM` (neutral). No pulsing.
 
 ## 3. FIGMA-STYLE DESIGN SYSTEM (TEXT VERSION)
 
@@ -87,12 +88,13 @@
 | `accent` | `#0b5a6b` (dark theme `#7cc9d9`) | Buttons, active states, factors that raise a score |
 | `down` | `#a3451a` (dark theme `#f2a67c`) | Factors that lower a score |
 | `stop` | `#a8231c` (dark theme `#ff9d94`) | Policy stops only |
-| `primary-hover` | `#4f46e5` | Button hover states |
-| `bg-dark` | `#0f172a` | App background (Dark Mode) |
-| `bg-light` | `#f8fafc` | App background (Light Mode) |
-| `emerald-500` | `#10b981` | Success states, low risk metrics |
-| `amber-500` | `#f59e0b` | Warnings, medium risk, SLA alerts |
-| `rose-500` | `#f43f5e` | Errors, high risk, destructive actions |
+| `accent-hover` | `#08475a` (dark theme `#9ad8e5`) | Button hover states |
+| `canvas` | `#f3f6f7` (dark theme `#10181e`) | App background |
+| `surface` | `#ffffff` (dark theme `#18232b`) | Panels, inputs, tables on hover |
+| `ink` | `#14222c` (dark theme `#e9eff2`) | Main text |
+| `muted` | `#4f5f6a` (dark theme `#a5b3bc`) | Supporting text |
+
+The values live in `src/app.css`. Raising and lowering a score use petrol and clay instead of green and red, so colour-blind readers can tell them apart.
 
 ### Typography Scale
 *   **English Font:** IBM Plex Sans.
