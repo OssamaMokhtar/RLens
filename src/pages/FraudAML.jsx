@@ -1,167 +1,85 @@
 import React, { useState } from 'react'
-import { Modal } from '../components/Shared/Modal'
-import appData from '../lib/data'
+import data from '../lib/data'
+import { useUI } from '../ui/useUI'
+import { ALERT_RISK, ALERT_STATUS, STAFF } from '../ui/text'
+import { Money, Num, PageHead } from '../ui/ui'
 
-export function FraudAML({ titles, locale }) {
-  const [filterType, setFilterType] = useState('all')
-  const [selectedAlert, setSelectedAlert] = useState(null)
-  const [investigatorNotes, setInvestigatorNotes] = useState({})
+const RANK = { CRITICAL: 0, HIGH: 1, MEDIUM: 2 }
+const ME = 'You'
 
-  const filtered = appData.fraudAlerts.filter(a => {
-    if (filterType === 'all') return true
-    return a.status === filterType
-  })
-
-  const statusCounts = {
-    NEW: appData.fraudAlerts.filter(a => a.status === 'NEW').length || 0,
-    ASSIGNED: appData.fraudAlerts.filter(a => a.status === 'ASSIGNED').length || 0,
-    INVESTIGATING: appData.fraudAlerts.filter(a => a.status === 'INVESTIGATING').length || 0,
-    RESOLVED: appData.fraudAlerts.filter(a => a.status === 'RESOLVED').length || 0,
-  }
+export function FraudAML({ alerts, setAlerts }) {
+  const { t, lang, go } = useUI()
+  const [filter, setFilter] = useState('all')
+  const sorted = [...alerts].sort((a, b) => RANK[a.riskLevel] - RANK[b.riskLevel])
+  const [openId, setOpenId] = useState(sorted[0].id)
+  const rows = sorted.filter(a => filter === 'all' || a.status === filter)
+  const open = alerts.find(a => a.id === openId)
+  const person = name => (name === ME ? t('You', 'أنت') : name === 'Unassigned' ? t('Unassigned', 'غير مُسند') : t(name, STAFF[name] || name))
+  const nameOf = a => (lang === 'ar' && data.applications.find(p => p.applicantName === a.applicantName)?.applicantNameAr) || a.applicantName
+  const update = patch => setAlerts(list => list.map(a => (a.id === openId ? { ...a, ...patch } : a)))
+  const linked = data.applications.find(p => p.applicantName === open.applicantName)
+  const closed = open.status === 'RESOLVED'
 
   return (
-    <div className="fraud-page">
-      <h1>{titles?.fraud?.[locale] || 'Fraud & AML'}</h1>
-
-      <div className="filter-bar">
-        <select value={filterType} onChange={e => setFilterType(e.target.value)}>
-          <option value="all">All</option>
-          <option value="NEW">NEW</option>
-          <option value="ASSIGNED">ASSIGNED</option>
-          <option value="INVESTIGATING">INVESTIGATING</option>
-          <option value="RESOLVED">RESOLVED</option>
-        </select>
+    <>
+      <PageHead title={t('Fraud and AML', 'الاحتيال وغسل الأموال')} />
+      <div className="tabs" role="group" aria-label={t('Filter by status', 'تصفية حسب الحالة')}>
+        {['all', ...Object.keys(ALERT_STATUS)].map(k => (
+          <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>
+            {k === 'all' ? t('All', 'الكل') : t(...ALERT_STATUS[k])} <Num>{k === 'all' ? alerts.length : alerts.filter(a => a.status === k).length}</Num>
+          </button>
+        ))}
       </div>
 
-      <div className="alert-stats">
-        <div className="alert-stat">
-          <span className="alert-stat-value">{statusCounts.NEW}</span>
-          <span className="alert-stat-label">NEW</span>
-        </div>
-        <div className="alert-stat">
-          <span className="alert-stat-value">{statusCounts.ASSIGNED}</span>
-          <span className="alert-stat-label">ASSIGNED</span>
-        </div>
-        <div className="alert-stat">
-          <span className="alert-stat-value">{statusCounts.INVESTIGATING}</span>
-          <span className="alert-stat-label">INVESTIGATING</span>
-        </div>
-        <div className="alert-stat">
-          <span className="alert-stat-value">{statusCounts.RESOLVED}</span>
-          <span className="alert-stat-label">RESOLVED</span>
-        </div>
-      </div>
+      <div className="split master">
+        <ul className="picklist" aria-label={t('Alerts, most serious first', 'التنبيهات، الأخطر أولاً')}>
+          {rows.length === 0 && <li className="empty"><p>{t('No alerts with this status.', 'لا توجد تنبيهات بهذه الحالة.')}</p></li>}
+          {rows.map(a => (
+            <li key={a.id}>
+              <button type="button" aria-pressed={a.id === openId} onClick={() => setOpenId(a.id)}>
+                <span className={`sev sev-${a.riskLevel.toLowerCase()}`}>{t(...ALERT_RISK[a.riskLevel])}</span>
+                <strong>{nameOf(a)}</strong>
+                <span>{t(...ALERT_STATUS[a.status])} · {person(a.assignee)}</span>
+                <span className="pick-id"><Num>{a.id}</Num></span>
+              </button>
+            </li>
+          ))}
+        </ul>
 
-      <div className="alert-table">
-        <div className="alert-row alert-header">
-          <div className="alert-cell alert-id">ID</div>
-          <div className="alert-cell alert-applicant">Applicant</div>
-          <div className="alert-cell alert-amount">Amount</div>
-          <div className="alert-cell alert-risk">Risk</div>
-          <div className="alert-cell alert-status">Status</div>
-          <div className="alert-cell alert-assignee">Assignee</div>
-          <div className="alert-cell alert-actions">Actions</div>
-        </div>
-        {filtered.length === 0 ? (
-          <div className="alert-row alert-empty">No alerts</div>
-        ) : (
-          filtered.map(alert => (
-            <div
-              key={alert.id}
-              className={`alert-row alert-${alert.severity.toLowerCase()}`}
-            >
-              <div className="alert-cell alert-id">{alert.id}</div>
-              <div className="alert-cell alert-applicant">
-                <div className="alert-applicant-name">{alert.applicantName}</div>
-                <div className="alert-applicant-email">{alert.email}</div>
-              </div>
-              <div className="alert-cell alert-amount">
-                {alert.amount.toLocaleString()} USD
-              </div>
-              <div className="alert-cell alert-risk">
-                <div className="risk-indicator">
-                  <span className={`risk-dot risk-${alert.riskLevel.toLowerCase()}`} />
-                  <span>{alert.riskLevel}</span>
-                </div>
-              </div>
-              <div className="alert-cell alert-status">
-                <span className={`status-badge status-${alert.status.toLowerCase()}`}>
-                  {alert.status}
-                </span>
-              </div>
-              <div className="alert-cell alert-assignee">{alert.assignee}</div>
-              <div className="alert-cell alert-actions">
-                <button className="action-btn" onClick={() => setSelectedAlert(alert)}>
-                  Investigate
-                </button>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
-
-      {selectedAlert && (
-        <Modal
-          titleEn={`Alert ${selectedAlert.id}`}
-          isOpen={!!selectedAlert}
-          onClose={() => setSelectedAlert(null)}
-        >
-          <div className="investigation-panel">
-            <h3>Investigation</h3>
-            <div className="detail-row">
-              <label>Applicant</label>
-              <span>
-                {selectedAlert.applicantName} ({selectedAlert.email})
-              </span>
-            </div>
-            <div className="detail-row">
-              <label>Amount at Risk</label>
-              <span>{selectedAlert.amount.toLocaleString()} USD</span>
-            </div>
-            <div className="detail-row">
-              <label>Similarity Flags</label>
-              <div>
-                {selectedAlert.similarityFlags.map(flag => (
-                  <span key={flag} className="similarity-flag">
-                    {flag}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="detail-row">
-              <label>Investigator Notes</label>
-              <textarea
-                className="investigator-notes"
-                placeholder="Add notes..."
-                value={investigatorNotes[selectedAlert.id] || ''}
-                onChange={e =>
-                  setInvestigatorNotes(prev => ({
-                    ...prev,
-                    [selectedAlert.id]: e.target.value,
-                  }))
-                }
-              />
-            </div>
-            <div className="detail-actions">
-              <button className="action-btn primary" onClick={() => {}}>
-                Assign to me
-              </button>
-              <button className="action-btn" onClick={() => {}}>
-                Resolve
-              </button>
-              <button className="action-btn" onClick={() => {}}>
-                Escalate
-              </button>
-              <button
-                className="action-btn ghost"
-                onClick={() => setSelectedAlert(null)}
-              >
-                Close
-              </button>
-            </div>
+        <section className="panel" aria-labelledby="al-t">
+          <div className="panel-head">
+            <h2 id="al-t">{nameOf(open)}</h2>
+            <Num className="sub">{open.id}</Num>
           </div>
-        </Modal>
-      )}
-    </div>
+          <dl className="details">
+            <div><dt>{t('Severity', 'الخطورة')}</dt><dd><span className={`sev sev-${open.riskLevel.toLowerCase()}`}>{t(...ALERT_RISK[open.riskLevel])}</span></dd></div>
+            <div><dt>{t('Status', 'الحالة')}</dt><dd aria-live="polite">{t(...ALERT_STATUS[open.status])}</dd></div>
+            <div><dt>{t('Handled by', 'المسؤول')}</dt><dd>{person(open.assignee)}</dd></div>
+            <div><dt>{t('Amount at risk', 'المبلغ المعرض للخطر')}</dt><dd><Money value={open.amount} /></dd></div>
+            <div><dt>{t('Why it was flagged', 'سبب التنبيه')}</dt><dd>
+              {open.similarityFlags.map(f => {
+                const code = f.split(' ').pop()
+                return <span key={f} className="flag">{f.startsWith('Linked') ? t('Linked to', 'مرتبط بـ') : t('Similar to', 'مشابه لـ')} <Num>{code}</Num></span>
+              })}
+            </dd></div>
+            {linked && <div><dt>{t('Loan file', 'ملف القرض')}</dt><dd><a href={`#/scoring/${linked.id}`} onClick={e => { e.preventDefault(); go('scoring', linked.id) }}>{t('Open', 'فتح')} <Num>{linked.id}</Num></a></dd></div>}
+          </dl>
+          <div className="field">
+            <label htmlFor="notes">{t('Investigation notes', 'ملاحظات التحقيق')}</label>
+            <textarea id="notes" dir="auto" rows={3} value={open.notes || ''} onChange={e => update({ notes: e.target.value })} />
+          </div>
+          <div className="actions">
+            {closed
+              ? <button type="button" className="btn" onClick={() => update({ status: 'INVESTIGATING' })}>{t('Reopen', 'إعادة فتح')}</button>
+              : <>
+                  <button type="button" className="btn-primary" disabled={open.assignee === ME} onClick={() => update({ assignee: ME, status: open.status === 'NEW' ? 'ASSIGNED' : open.status })}>{open.assignee === ME ? t('Assigned to you', 'مُسند إليك') : t('Assign to me', 'إسناد إليّ')}</button>
+                  <button type="button" className="btn" disabled={open.status === 'ESCALATED'} onClick={() => update({ status: 'ESCALATED' })}>{t('Escalate', 'تصعيد')}</button>
+                  <button type="button" className="btn" disabled={!open.notes?.trim()} onClick={() => update({ status: 'RESOLVED' })}>{t('Resolve', 'إغلاق')}</button>
+                </>}
+          </div>
+          {!closed && !open.notes?.trim() && <p className="fine">{t('Add a note to resolve this alert.', 'أضف ملاحظة لتتمكن من إغلاق التنبيه.')}</p>}
+        </section>
+      </div>
+    </>
   )
 }
