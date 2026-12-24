@@ -57,7 +57,7 @@ The substance of this project is the product and architecture thinking. Start he
 | `src/`, `index.html` | **The app**: Vite + React 19, AR/EN with RTL, 9 screens (dashboard, applications, scoring, SME, risk, fraud/AML, copilot, regulations, profile) on sample data |
 | `database/schema.sql` | Core relational schema |
 | `docs/` | Product and architecture documentation (the substance of this project) |
-| `frontend-app/`, `react-ui/`, `ui-kit/` | Earlier design explorations, kept for reference, not built |
+| `archive/` | Earlier design explorations (`frontend-app/`, `react-ui/`, `ui-kit/`), kept for reference, not built |
 
 ## Run
 
